@@ -1,0 +1,59 @@
+# Pixel Pilot | original CHIP-8 ROM | address, opcode, purpose
+start:
+200  6010   V0 = player x
+202  6110   V1 = player y
+204  6228   V2 = target x
+206  6310   V3 = target y
+208  6400   V4 = score
+paint:
+20A  00E0   clear display
+20C  A268   I = ship sprite
+20E  D013   draw player
+210  A26B   I = target sprite
+212  D233   draw target
+214  6601   HUD x
+216  6701   HUD y
+218  F429   font address for score (low nibble)
+21A  D675   draw score
+21C  6504   frame delay = 4 ticks
+21E  F515   set delay timer
+wait:
+220  F507   read delay timer
+222  3500   skip if timer expired
+224  1220   wait for frame
+226  6507   left keypad code
+228  E5A1   skip movement if key up
+22A  70FC   move left
+22C  6509   right keypad code
+22E  E5A1   skip movement if key up
+230  7004   move right
+232  6505   up keypad code
+234  E5A1   skip movement if key up
+236  71FC   move up
+238  6508   down keypad code
+23A  E5A1   skip movement if key up
+23C  7104   move down
+23E  653C   x mask
+240  8052   wrap x to grid
+242  4104   skip if y != 4
+244  611C   wrap to bottom
+246  4120   skip if y != 32
+248  6108   wrap to top
+24A  5020   skip if same x
+24C  120A   redraw
+24E  5130   skip if same y
+250  120A   redraw
+252  7401   increment score
+254  6506   beep duration
+256  F518   set sound timer
+spawn:
+258  C23C   random target x on grid
+25A  C30C   random target y offset
+25C  7310   move into playfield
+25E  5020   skip if same x
+260  120A   accept target
+262  9130   skip if different y
+264  1258   retry if under player
+266  120A   redraw
+268  40 E0 A0   ship sprite bytes
+26B  40 A0 40   target sprite bytes
