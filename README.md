@@ -55,16 +55,15 @@ cmake --build build --parallel
 ./build/chip8 roms/pixel-pilot.ch8
 ```
 
-On Windows with Visual Studio's C++ workload and vcpkg, run in PowerShell:
+On Windows x64 with Visual Studio's C++ desktop workload, run the following in Developer PowerShell from the repository root. If SDL2 is missing, the first configuration downloads and verifies the official Visual C++ development package. An existing SDL2 installation can be selected with `-DSDL2_DIR=...`.
 
 ```powershell
-& "$env:VCPKG_ROOT/vcpkg.exe" install sdl2:x64-windows
-cmake -S . -B build -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-cmake --build build --config Release
-Push-Location build
+cmake -S . -B build-vs -A x64
+cmake --build build-vs --config Release
+Push-Location build-vs
 ctest -C Release --output-on-failure
 Pop-Location
-.\build\Release\chip8.exe .\roms\pixel-pilot.ch8
+.\build-vs\Release\chip8.exe .\roms\pixel-pilot.ch8
 ```
 
 For a dependency-free headless build, configure with `-DCHIP8_VIDEO=OFF`. The terminal debugger and ROM tests work in this configuration.
