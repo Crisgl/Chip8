@@ -11,7 +11,24 @@ add_executable(chip8 src/main.cpp)
 target_link_libraries(chip8 PRIVATE chip8_core)
 
 if(CHIP8_VIDEO)
-    find_package(SDL2 CONFIG REQUIRED)
+    if(MSVC AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^(x64|X86|x86)$")
+        find_package(SDL2 CONFIG QUIET)
+        if(NOT SDL2_FOUND)
+            include(FetchContent)
+            if(POLICY CMP0135)
+                cmake_policy(SET CMP0135 NEW)
+            endif()
+            FetchContent_Declare(chip8_sdl2_sdk
+                URL https://www.libsdl.org/release/SDL2-devel-2.32.4-VC.zip
+                URL_HASH SHA256=28681dbef9c31a2bb4af6cbda90fdabc27c7415d65b9393da83d5abd12c4a265
+            )
+            FetchContent_MakeAvailable(chip8_sdl2_sdk)
+            find_package(SDL2 CONFIG REQUIRED
+                PATHS "${chip8_sdl2_sdk_SOURCE_DIR}/cmake" NO_DEFAULT_PATH)
+        endif()
+    else()
+        find_package(SDL2 CONFIG REQUIRED)
+    endif()
     target_sources(chip8 PRIVATE src/video.cpp)
     target_link_libraries(chip8 PRIVATE SDL2::SDL2)
     target_compile_definitions(chip8 PRIVATE CHIP8_VIDEO=1)
